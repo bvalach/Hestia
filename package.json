@@ -1,0 +1,16 @@
+{
+  "name": "hestia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first desktop workspace for sovereign model work.",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @hestia/desktop dev",
+    "build": "pnpm --filter @hestia/desktop build",
+    "check": "pnpm --filter @hestia/desktop check",
+    "tauri": "pnpm --filter @hestia/desktop tauri"
+  }
+}

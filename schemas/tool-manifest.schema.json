@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hestia.local/schemas/tool-manifest.schema.json",
+  "title": "Hestia Tool Manifest",
+  "type": "object",
+  "required": ["schema_version", "builtins", "mcp_servers"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "builtins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "permission", "input_schema"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "permission": {
+            "type": "string",
+            "enum": ["read_only", "risky"]
+          },
+          "input_schema": { "type": "object" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "mcp_servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "enabled", "read_only", "command", "args"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "read_only": { "type": "boolean" },
+          "command": { "type": "string" },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

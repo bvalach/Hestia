@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hestia.local/schemas/project.schema.json",
+  "title": "Hestia Project Manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "created_at",
+    "updated_at",
+    "instructions_path",
+    "chats_dir",
+    "attachments_dir",
+    "skills_dir",
+    "subagents_dir",
+    "rag_dir"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "instructions_path": { "$ref": "#/$defs/localName" },
+    "chats_dir": { "$ref": "#/$defs/localName" },
+    "attachments_dir": { "$ref": "#/$defs/localName" },
+    "skills_dir": { "$ref": "#/$defs/localName" },
+    "subagents_dir": { "$ref": "#/$defs/localName" },
+    "rag_dir": { "$ref": "#/$defs/localName" },
+    "code_dir": { "$ref": "#/$defs/localName" },
+    "tools_dir": { "$ref": "#/$defs/localName" },
+    "tool_runs_dir": { "$ref": "#/$defs/localName" }
+  },
+  "$defs": {
+    "localName": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^/\\\\]+$",
+      "not": {
+        "enum": [".", ".."]
+      }
+    }
+  },
+  "additionalProperties": false
+}

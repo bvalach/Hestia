@@ -1,0 +1,81 @@
+# Local machine configuration
+config/local.yaml
+config/local.*.yaml
+!config/local.example.yaml
+.env
+.env.*
+!.env.example
+*.secret
+*.secrets
+*.token
+*.age
+*.asc
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-*
+*.sqlite3-*
+*.db-*
+secrets/
+private/
+
+# Runtime data
+runtime/
+data/
+cache/
+logs/
+.run/
+models/
+downloads/
+indexes/
+embeddings/
+projects/
+security_scans/
+security-scans/
+gitleaks-report.*
+*.sarif
+*.log
+
+# Code interpreter sandboxes
+sandboxes/
+workspace-runs/
+
+# Build artifacts
+target/
+dist/
+build/
+.svelte-kit/
+.vite/
+.turbo/
+.cache/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+*.profraw
+coverage/
+apps/desktop/src-tauri/gen/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local assistant/tool state
+.claude/settings.local.json
+.codex/
+.agents/
+
+# Private working notes and internal review artifacts
+project-status.md
+docs/private/
+*.internal.md

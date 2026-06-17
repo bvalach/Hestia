@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+staged_files="$(git diff --cached --name-only --diff-filter=ACMRT || true)"
+
+if [ -z "$staged_files" ]; then
+  exit 0
+fi
+
+protected_pattern='(^config/local\.yaml$|^config/local\..*\.yaml$|^\.env($|\.)|^runtime/|^logs/|^projects/|^models/|^downloads/|^\.run/|^secrets/|^private/|^docs/private/|^project-status\.md$|\.internal\.md$|\.(pem|key|crt|p12|pfx|sqlite|sqlite3|db|secret|secrets|token|log)$)'
+public_template_pattern='(^config/local\.example\.yaml$|^\.env\.example$)'
+
+blocked_files="$(printf '%s\n' "$staged_files" | grep -E "$protected_pattern" | grep -Ev "$public_template_pattern" || true)"
+
+if [ -n "$blocked_files" ]; then
+  echo "Refusing to commit local secrets, runtime data, logs, models, projects, private notes, or private config:" >&2
+  printf '%s\n' "$blocked_files" >&2
+  echo "Move the file out of the index or update .gitignore intentionally." >&2
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --verbose
+else
+  echo "gitleaks not installed; skipped local staged secret scan." >&2
+  echo "CI still runs secret scanning. Install gitleaks locally for pre-commit scanning." >&2
+fi

@@ -1,0 +1,19 @@
+[package]
+name = "hestia-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum = { version = "0.7", features = ["multipart"] }
+bytes = "1.9"
+chrono.workspace = true
+futures-util = "0.3"
+hestia-core = { path = "../hestia-core" }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http = { version = "0.6", features = ["cors"] }
+uuid.workspace = true

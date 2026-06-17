@@ -1,0 +1,14 @@
+[package]
+name = "hestia-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+hestia-core = { path = "../../../crates/hestia-core" }
+serde.workspace = true
+tauri = { version = "2.0", features = [] }
+

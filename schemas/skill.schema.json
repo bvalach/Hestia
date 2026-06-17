@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hestia.local/schemas/skill.schema.json",
+  "title": "Hestia Skill",
+  "type": "object",
+  "required": ["type", "schema_version", "id", "name", "runner"],
+  "properties": {
+    "type": {
+      "const": "skill"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "runner": {
+      "type": "string",
+      "enum": ["llama_cpp", "mlx", "mock"]
+    },
+    "preferred_model": {
+      "type": ["string", "null"]
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "top_p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "repeat_penalty": {
+      "type": "number",
+      "minimum": 1
+    },
+    "thinking": {
+      "type": "string",
+      "enum": ["off", "balanced", "deep"]
+    },
+    "response_format": {
+      "type": "string",
+      "enum": ["markdown", "json", "text"]
+    },
+    "stop_sequences": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "retrieval": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "max_chunks": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "code_interpreter": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": "string",
+          "enum": ["python_finance"]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
