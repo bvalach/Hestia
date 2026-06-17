@@ -14,4 +14,4 @@ serde_yaml.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 uuid.workspace = true
-lopdf = "0.34"
+lopdf = "0.41"
