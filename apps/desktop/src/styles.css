@@ -473,6 +473,106 @@ svg {
   flex: 1;
 }
 
+.panel-title-row {
+  align-items: flex-start;
+}
+
+.panel-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-transform: inherit;
+}
+
+.panel-toggle.has-icon {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.panel-toggle:hover {
+  color: var(--accent-bright);
+}
+
+.panel-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.panel-toggle > span:not(.panel-toggle-icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+.section-title .panel-toggle-chevron {
+  justify-self: end;
+  color: var(--ink-faint);
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.panel-toggle:hover .panel-toggle-chevron {
+  color: var(--accent);
+}
+
+.collapsible-panel.is-collapsed .panel-toggle-chevron {
+  transform: rotate(-90deg);
+}
+
+.panel-toggle.has-subtitle {
+  grid-template-rows: auto auto;
+  row-gap: 1px;
+}
+
+.panel-toggle.has-subtitle .panel-toggle-icon,
+.panel-toggle.has-subtitle .panel-toggle-chevron {
+  grid-row: 1 / span 2;
+}
+
+.panel-toggle.has-subtitle small {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-faint);
+  font-size: var(--text-2xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0;
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.panel-actions {
+  flex: none;
+  justify-content: flex-end;
+}
+
+.collapsible-panel-body {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .section-title-left.stacked-title {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

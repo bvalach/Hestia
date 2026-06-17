@@ -3,6 +3,7 @@ import {
   ArchiveRestore,
   Bot,
   BookOpen,
+  ChevronDown,
   Copy,
   Download,
   FileInput,
@@ -28,6 +29,7 @@ import {
   X
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import hestiaLogo from "./assets/hestia-logo.svg";
@@ -262,6 +264,7 @@ type ExpandedEditor = "skill" | "subagent" | "rag" | null;
 type Theme = "light" | "dark";
 
 const THEME_STORAGE_KEY = "hestia-theme";
+const COLLAPSED_PANELS_STORAGE_KEY = "hestia-collapsed-panels";
 
 function resolveInitialTheme(): Theme {
   if (typeof window === "undefined") return "dark";
@@ -270,8 +273,74 @@ function resolveInitialTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }
 
+function resolveInitialCollapsedPanels(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const stored = window.localStorage.getItem(COLLAPSED_PANELS_STORAGE_KEY);
+    const parsed = stored ? JSON.parse(stored) : [];
+    return new Set(Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+type CollapsiblePanelProps = {
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  collapsed: boolean;
+  icon?: ReactNode;
+  panelId: string;
+  subtitle?: string;
+  title: string;
+  onToggle: (panelId: string) => void;
+};
+
+function CollapsiblePanel({
+  actions,
+  children,
+  className,
+  collapsed,
+  icon,
+  panelId,
+  subtitle,
+  title,
+  onToggle
+}: CollapsiblePanelProps) {
+  const titleId = `${panelId}-title`;
+  const contentId = `${panelId}-content`;
+
+  return (
+    <section
+      className={`panel collapsible-panel${collapsed ? " is-collapsed" : ""}${className ? ` ${className}` : ""}`}
+      aria-labelledby={titleId}
+    >
+      <div className="section-title panel-title-row">
+        <button
+          className={`panel-toggle${icon ? " has-icon" : " no-icon"}${subtitle ? " has-subtitle" : ""}`}
+          type="button"
+          aria-expanded={!collapsed}
+          aria-controls={contentId}
+          title={`${collapsed ? "Expandir" : "Plegar"} ${title}`}
+          onClick={() => onToggle(panelId)}
+        >
+          {icon ? <span className="panel-toggle-icon">{icon}</span> : null}
+          <span id={titleId}>{title}</span>
+          {subtitle ? <small>{subtitle}</small> : null}
+          <ChevronDown className="panel-toggle-chevron" size={15} aria-hidden="true" />
+        </button>
+        {actions ? <div className="button-row panel-actions">{actions}</div> : null}
+      </div>
+      <div id={contentId} className="collapsible-panel-body" hidden={collapsed}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
 export function App() {
   const [theme, setTheme] = useState<Theme>(resolveInitialTheme);
+  const [collapsedPanels, setCollapsedPanels] = useState<Set<string>>(resolveInitialCollapsedPanels);
   const [health, setHealth] = useState<RunnerHealth | null>(null);
   const [runnerList, setRunnerList] = useState<RunnerList | null>(null);
   const [selectedRunnerId, setSelectedRunnerId] = useState("llama_cpp");
@@ -533,6 +602,18 @@ export function App() {
     }
   }, [selectedConversationId, selectedModelId, selectedProjectId, selectedSkillId]);
 
+  const togglePanel = useCallback((panelId: string) => {
+    setCollapsedPanels((current) => {
+      const next = new Set(current);
+      if (next.has(panelId)) {
+        next.delete(panelId);
+      } else {
+        next.add(panelId);
+      }
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -545,6 +626,14 @@ export function App() {
       /* almacenamiento no disponible: se mantiene sólo en sesión */
     }
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(COLLAPSED_PANELS_STORAGE_KEY, JSON.stringify([...collapsedPanels]));
+    } catch {
+      /* almacenamiento no disponible: los paneles plegados viven sólo en sesión */
+    }
+  }, [collapsedPanels]);
 
   useEffect(() => {
     setPendingAttachmentNames([]);
@@ -1562,11 +1651,13 @@ export function App() {
           </div>
         </div>
 
-        <section className="panel">
-          <div className="section-title">
-            <Server size={17} />
-            <span>Runner</span>
-          </div>
+        <CollapsiblePanel
+          panelId="left-runner"
+          title="Runner"
+          icon={<Server size={17} />}
+          collapsed={collapsedPanels.has("left-runner")}
+          onToggle={togglePanel}
+        >
           <div className={`status-pill ${displayedHealth?.state ?? "failed"}`}>
             <span>{displayedHealth?.state ?? "sin conexión"}</span>
             <small>{displayedHealth?.endpoint ?? "127.0.0.1"}</small>
@@ -1600,15 +1691,16 @@ export function App() {
               ? `${selectedRunner.formats.join(", ")} · ${selectedRunner.hardware.join(", ")}`
               : "Capacidades no cargadas"}
           </p>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel">
-          <div className="section-title">
-            <div className="section-title-left">
-              <Folder size={17} />
-              <span>Proyectos</span>
-            </div>
-            <div className="button-row">
+        <CollapsiblePanel
+          panelId="left-projects"
+          title="Proyectos"
+          icon={<Folder size={17} />}
+          collapsed={collapsedPanels.has("left-projects")}
+          onToggle={togglePanel}
+          actions={
+            <>
               <button className="icon-button" title="Nuevo proyecto" onClick={() => void handleCreateProject()}>
                 <FolderPlus size={17} />
               </button>
@@ -1628,8 +1720,9 @@ export function App() {
               >
                 <Trash2 size={17} />
               </button>
-            </div>
-          </div>
+            </>
+          }
+        >
           <div className="project-list">
             {activeProjects.length === 0 ? (
               <p className="muted">Sin proyectos activos.</p>
@@ -1669,20 +1762,24 @@ export function App() {
               </>
             ) : null}
           </div>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel">
-          <div className="section-title">
-              <span>Modelos locales</span>
-            <div className="button-row">
+        <CollapsiblePanel
+          panelId="left-models"
+          title="Modelos locales"
+          collapsed={collapsedPanels.has("left-models")}
+          onToggle={togglePanel}
+          actions={
+            <>
               <button className="icon-button" title="Arrancar runner" onClick={() => void handleStartRunner()}>
                 <Play size={17} />
               </button>
               <button className="icon-button" title="Detener runner" onClick={() => void handleStopRunner()}>
                 <Square size={17} />
               </button>
-            </div>
-          </div>
+            </>
+          }
+        >
           <input
             className="model-path"
             value={modelPath}
@@ -1736,15 +1833,16 @@ export function App() {
               ))
             )}
           </div>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel">
-          <div className="section-title">
-            <div className="section-title-left">
-              <MessageSquare size={17} />
-              <span>Historial</span>
-            </div>
-            <div className="button-row">
+        <CollapsiblePanel
+          panelId="left-history"
+          title="Historial"
+          icon={<MessageSquare size={17} />}
+          collapsed={collapsedPanels.has("left-history")}
+          onToggle={togglePanel}
+          actions={
+            <>
               <button className="icon-button" title="Nuevo hilo" onClick={() => void handleCreateConversation()}>
                 <Plus size={17} />
               </button>
@@ -1755,8 +1853,9 @@ export function App() {
               >
                 <Trash2 size={17} />
               </button>
-            </div>
-          </div>
+            </>
+          }
+        >
           <div className="conversation-list">
             {activeConversations.length === 0 ? (
               <p className="muted">Sin hilos guardados.</p>
@@ -1783,12 +1882,15 @@ export function App() {
               ))
             )}
           </div>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel grow">
-          <div className="section-title">
-            <span>Skills</span>
-          </div>
+        <CollapsiblePanel
+          panelId="left-skills"
+          title="Skills"
+          className="grow"
+          collapsed={collapsedPanels.has("left-skills")}
+          onToggle={togglePanel}
+        >
           <div className="skill-create-actions">
             <button type="button" onClick={() => void handleCreateSkill("global")}>
               <Plus size={15} />
@@ -1858,15 +1960,16 @@ export function App() {
               </button>
             ))}
           </div>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel">
-          <div className="section-title">
-            <div className="section-title-left">
-              <FileText size={17} />
-              <span>Adjuntos</span>
-            </div>
-            <div className="button-row">
+        <CollapsiblePanel
+          panelId="left-attachments"
+          title="Adjuntos"
+          icon={<FileText size={17} />}
+          collapsed={collapsedPanels.has("left-attachments")}
+          onToggle={togglePanel}
+          actions={
+            <>
               <button
                 className="icon-button"
                 title="Adjuntar ruta local"
@@ -1883,8 +1986,9 @@ export function App() {
               >
                 <Search size={17} />
               </button>
-            </div>
-          </div>
+            </>
+          }
+        >
           <input
             className="model-path"
             value={attachmentPath}
@@ -1916,18 +2020,20 @@ export function App() {
               ))
             )}
           </div>
-        </section>
+        </CollapsiblePanel>
 
-        <section className="panel">
-          <div className="section-title">
-            <div className="section-title-left">
-              <Bot size={17} />
-              <span>Subagentes</span>
-            </div>
+        <CollapsiblePanel
+          panelId="left-subagents"
+          title="Subagentes"
+          icon={<Bot size={17} />}
+          collapsed={collapsedPanels.has("left-subagents")}
+          onToggle={togglePanel}
+          actions={
             <button className="icon-button" title="Nuevo subagente" onClick={() => void handleCreateSubagent()}>
               <Plus size={17} />
             </button>
-          </div>
+          }
+        >
           <div className="subagent-list">
             {projectSubagents.length === 0 ? (
               <p className="muted">Sin subagentes locales.</p>
@@ -1944,7 +2050,7 @@ export function App() {
               ))
             )}
           </div>
-        </section>
+        </CollapsiblePanel>
       </aside>
 
       <main className="workspace">
@@ -2140,12 +2246,13 @@ export function App() {
         </section>
 
         <aside className="control-pane">
-          <section className="panel">
-            <div className="section-title">
-              <div className="section-title-left">
-                <BookOpen size={17} />
-                <span>Proyecto</span>
-              </div>
+          <CollapsiblePanel
+            panelId="right-project"
+            title="Proyecto"
+            icon={<BookOpen size={17} />}
+            collapsed={collapsedPanels.has("right-project")}
+            onToggle={togglePanel}
+            actions={
               <button
                 className="icon-button"
                 title="Guardar proyecto"
@@ -2154,7 +2261,8 @@ export function App() {
               >
                 <Save size={17} />
               </button>
-            </div>
+            }
+          >
             {projectDraft ? (
               <>
                 <p className="muted">
@@ -2181,14 +2289,15 @@ export function App() {
             ) : (
               <p className="muted">Crea o selecciona un proyecto.</p>
             )}
-          </section>
+          </CollapsiblePanel>
 
-          <section className="panel">
-            <div className="section-title">
-              <div className="section-title-left">
-                <Search size={17} />
-                <span>Recuperación</span>
-              </div>
+          <CollapsiblePanel
+            panelId="right-retrieval"
+            title="Recuperación"
+            icon={<Search size={17} />}
+            collapsed={collapsedPanels.has("right-retrieval")}
+            onToggle={togglePanel}
+            actions={
               <label className="toggle">
                 <input
                   type="checkbox"
@@ -2199,7 +2308,8 @@ export function App() {
                 />
                 <span>RAG</span>
               </label>
-            </div>
+            }
+          >
             <TokenInput
               label="Chunks"
               value={retrievalSettings.max_chunks}
@@ -2213,12 +2323,14 @@ export function App() {
               value={retrievalSettings.min_score}
               onChange={(value) => setRetrievalSettings({ ...retrievalSettings, min_score: value })}
             />
-          </section>
+          </CollapsiblePanel>
 
-          <section className="panel">
-            <div className="section-title">
-              <span>Muestreo</span>
-            </div>
+          <CollapsiblePanel
+            panelId="right-sampling"
+            title="Muestreo"
+            collapsed={collapsedPanels.has("right-sampling")}
+            onToggle={togglePanel}
+          >
             <ControlSlider
               label="Temperatura"
               min={0}
@@ -2264,12 +2376,14 @@ export function App() {
                 <option value="deep">Deep</option>
               </select>
             </label>
-          </section>
+          </CollapsiblePanel>
 
-          <section className="panel">
-            <div className="section-title">
-              <span>Tokens</span>
-            </div>
+          <CollapsiblePanel
+            panelId="right-tokens"
+            title="Tokens"
+            collapsed={collapsedPanels.has("right-tokens")}
+            onToggle={togglePanel}
+          >
             <TokenInput
               label="Contexto"
               value={settings.context_tokens}
@@ -2312,16 +2426,17 @@ export function App() {
               <code>/retry</code>
               <code>/help</code>
             </div>
-          </section>
+          </CollapsiblePanel>
 
-          <section className="panel">
-            <div className="section-title">
-              <div className="section-title-left stacked-title">
-                <BookOpen size={17} />
-                <span>Editor de skill</span>
-                <small>{selectedSkillEditorLabel}</small>
-              </div>
-              <div className="button-row">
+          <CollapsiblePanel
+            panelId="right-skill-editor"
+            title="Editor de skill"
+            subtitle={selectedSkillEditorLabel}
+            icon={<BookOpen size={17} />}
+            collapsed={collapsedPanels.has("right-skill-editor")}
+            onToggle={togglePanel}
+            actions={
+              <>
                 <button
                   className="icon-button"
                   title="Abrir editor amplio"
@@ -2339,8 +2454,9 @@ export function App() {
                 <button className="icon-button danger" title="Eliminar" disabled={!skillDraft} onClick={() => void handleDeleteSkill()}>
                   <Trash2 size={17} />
                 </button>
-              </div>
-            </div>
+              </>
+            }
+          >
             {skillDraft ? (
               <div className="editor-fields">
                 <label className="field">
@@ -2379,15 +2495,16 @@ export function App() {
             ) : (
               <p className="muted">Sin skill seleccionada. El chat usará el modelo directamente.</p>
             )}
-          </section>
+          </CollapsiblePanel>
 
-          <section className="panel">
-            <div className="section-title">
-              <div className="section-title-left">
-                <GitBranch size={17} />
-                <span>Subagente</span>
-              </div>
-              <div className="button-row">
+          <CollapsiblePanel
+            panelId="right-subagent"
+            title="Subagente"
+            icon={<GitBranch size={17} />}
+            collapsed={collapsedPanels.has("right-subagent")}
+            onToggle={togglePanel}
+            actions={
+              <>
                 <button
                   className="icon-button"
                   title="Abrir editor amplio"
@@ -2405,8 +2522,9 @@ export function App() {
                 <button className="icon-button danger" title="Eliminar subagente" onClick={() => void handleDeleteSubagent()}>
                   <Trash2 size={17} />
                 </button>
-              </div>
-            </div>
+              </>
+            }
+          >
             {subagentDraft ? (
               <div className="editor-fields">
                 <textarea
@@ -2428,7 +2546,7 @@ export function App() {
             ) : (
               <p className="muted">Selecciona o crea un subagente local.</p>
             )}
-          </section>
+          </CollapsiblePanel>
         </aside>
       </main>
 

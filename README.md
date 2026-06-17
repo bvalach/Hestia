@@ -269,6 +269,14 @@ Las skills pueden ser:
 - importadas;
 - exportadas.
 
+Por defecto, las skills que creas en la app no se preparan para publicación:
+
+- `Nueva global` se guarda en `runtime/skills/`;
+- `Nueva de proyecto` se guarda en `projects/<id>/skills/`.
+
+Ambas rutas están ignoradas por Git. Para compartir una skill, expórtala o
+mueve una versión sanitizada a `examples/skills/`.
+
 Una decisión importante de diseño: las skills no imponen un techo oculto de
 salida. El presupuesto de contexto vive en los controles visibles del chat y del
 runner.

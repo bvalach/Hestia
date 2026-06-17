@@ -9,7 +9,7 @@ They should be:
 
 - editable in the frontend,
 - editable as files,
-- easy to diff in Git,
+- easy to diff when deliberately exported or promoted to examples,
 - understandable by humans,
 - friendly for other AI systems to create and improve,
 - portable across machines when they do not contain local paths,
@@ -61,9 +61,6 @@ A skill can include:
 - top-p,
 - top-k,
 - repeat penalty,
-- maximum output tokens,
-- context tokens,
-- reserved output tokens,
 - system prompt,
 - response format,
 - stop sequences,
@@ -71,8 +68,44 @@ A skill can include:
 - retrieval settings,
 - code interpreter preference.
 
+Skills should not include hidden context or output-token budgets. Context size,
+output reserve and retry behaviour belong to the visible chat/runner controls,
+not to the skill contract.
+
 Skills should be creatable, editable, duplicated, deleted, imported, and exported
 from the UI.
+
+## Storage And Git Policy
+
+Hestia has three skill locations with different privacy expectations:
+
+```text
+runtime/skills/                  global local skills
+projects/<project_id>/skills/    project-local skills
+examples/skills/                 generic shareable examples
+```
+
+Global skills created with `Nueva global` are stored under `runtime/skills/`.
+Project skills created with `Nueva de proyecto` are stored under the selected
+project in `projects/<project_id>/skills/`.
+
+Both `runtime/` and `projects/` are ignored by Git. Personal skills, client
+skills, research workflows, local paths, attached context and private prompt
+experiments should stay there by default.
+
+Only commit a skill when it has been deliberately sanitized and moved to a
+shareable location such as `examples/skills/` or documentation. Before doing so,
+review it for:
+
+- local paths,
+- private names,
+- attached-document references,
+- tokens or credentials,
+- operational instructions that should stay private.
+
+`.gitignore` prevents accidental commits, but it is not a security boundary:
+`git add -f` can still force ignored files into the index. Do not force-add
+`projects/`, `runtime/`, `logs/` or `config/local.yaml`.
 
 ## Skill File Contract
 

@@ -21,9 +21,39 @@ Do not commit:
 - local model paths,
 - tokens,
 - project folders,
+- project-local skills,
+- runtime/global local skills,
 - downloaded models,
 - indexes,
 - logs.
+
+## Local Data Layout
+
+Current local writable locations:
+
+```text
+config/local.yaml        machine configuration, ignored
+runtime/skills/          global skills created in this machine, ignored
+runtime/subagents/       global/local runtime subagents, ignored
+projects/<id>/           project state, ignored
+projects/<id>/skills/    project-local skills, ignored
+projects/<id>/subagents/ project-local subagents, ignored
+projects/<id>/chats/     conversation JSON, ignored
+projects/<id>/attachments/ attached documents, ignored
+projects/<id>/rag/       local indexes/chunks, ignored
+logs/                    local logs, ignored
+```
+
+Shareable examples live elsewhere:
+
+```text
+examples/skills/
+examples/subagents/
+```
+
+Treat `examples/` as public material. Only move a skill or subagent there after
+removing private context, paths, document names, prompts, client names, tokens
+and operational details that should not be published.
 
 ## Configuration Load Order
 
@@ -93,6 +123,8 @@ These should be shareable:
 These should not be shareable by default:
 
 - private projects,
+- global local skills in `runtime/skills/`,
+- project-local skills in `projects/<id>/skills/`,
 - local chats,
 - attached documents,
 - model files,
