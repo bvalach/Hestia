@@ -4,7 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+    # Temporarily pause public version-update PRs while the project stabilizes.
+    # Dependabot security alerts/updates are managed separately by GitHub.
+    open-pull-requests-limit: 0
     groups:
       rust-minor-and-patch:
         patterns:
@@ -22,7 +24,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+    # Temporarily pause public version-update PRs while the project stabilizes.
+    # Dependabot security alerts/updates are managed separately by GitHub.
+    open-pull-requests-limit: 0
     groups:
       javascript-minor-and-patch:
         patterns:
@@ -40,7 +44,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
+    # Temporarily pause public version-update PRs while the project stabilizes.
+    # Dependabot security alerts/updates are managed separately by GitHub.
+    open-pull-requests-limit: 0
     groups:
       actions-minor-and-patch:
         patterns:
